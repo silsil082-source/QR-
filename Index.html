@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>장비 정보 QR 조회 시스템</title>
+<script src="https://unpkg.com/html5-qrcode"></script>
+<style>
+body {
+font-family: 'Malgun Gothic', sans-serif;
+margin: 0;
+padding: 20px;
+background-color: #f5f7fa;
+color: #333;
+}
+h2 {
+text-align: center;
+color: #0056b3;
+}
+#reader {
+width: 100%;
+max-width: 500px;
+margin: 0 auto;
+border: 2px solid #0056b3;
+border-radius: 8px;
+overflow: hidden;
+background-color: #fff;
+}
+#result-container {
+max-width: 500px;
+margin: 20px auto;
+padding: 15px;
+background-color: #fff;
+border-radius: 8px;
+box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+display: none;
+}
+.result-title {
+font-size: 18px;
+font-weight: bold;
+border-bottom: 2px solid #eee;
+padding-bottom: 8px;
+margin-bottom: 12px;
+color: #2c3e50;
+}
+.info-table {
+width: 100%;
+border-collapse: collapse;
+}
+.info-table th, .info-table td {
+padding: 10px;
+text-align: left;
+border-bottom: 1px solid #edf2f7;
+}
+.info-table th {
+background-color: #f7fafc;
+color: #4a5568;
+width: 35%;
+}
+.error-msg {
+color: #e53e3e;
+font-weight: bold;
+text-align: center;
+}
+</style>
+</head>
+<body>
+
+<h2>장비 정보 QR 스캐너</h2>
+
+<div id="reader"></div>
+
+<div id="result-container">
+<div class="result-title">📢 조회된 장비 정보</div>
+<table class="info-table" id="info-table">
+</table>
+</div>
+
+<script>
+// 1. 고유번호별 세대 및 방 위치, 모델, 제번 데이터베이스 (예시 데이터)
+// QR 코드에는 'SN-001', 'SN-002' 같은 고유번호 텍스트만 담겨 있으면 됩니다.
+const equipmentDatabase = {
+"SN-001": {
+apartment: "동탄 자이 아파트",
+location: "101동 502호 / 안방(침실1)",
+model: "AM040FXMDCH/AA",
+serial: "Z8ABC1234567M"
+},
+"SN-002": {
+apartment: "동탄 자이 아파트",
+location: "101동 502호 / 거실",
+model: "AM072FXMDCH/AA",
+serial: "Z8XYZ9876543X"
+},
+"SN-003": {
+apartment: "화성 푸르지오",
+location: "204동 1501호 / 작은방(침실2)",
+model: "AJ023RND1HF/KR",
+serial: "K9DEF4567890A"
+}
+};
+
+// 2. QR 스캔 성공 시 실행되는 함수
+function onScanSuccess(decodedText, decodedResult) {
+// decodedText에는 QR 코드에서 읽어온 고유번호가 들어있습니다.
+console.log(스캔 성공 코드: ${decodedText}`);
+
+const resultContainer = document.getElementById('result-container');
+const infoTable = document.getElementById('info-table');
+
+resultContainer.style.display = "block";
+
+// DB에서 해당 고유번호 데이터 찾기
+const data = equipmentDatabase[decodedText.trim()];
+
+if (data) {
+// 데이터를 찾은 경우 화면에 표 형태로 출력
+infoTable.innerHTML = &lt;tr&gt;&lt;th&gt;고유 번호&lt;/th&gt;&lt;td&gt;&lt;b&gt;${decodedText}</b></td></tr>
+<tr><th>아파트 단지</th><td>{data.location}</td></tr>
+<tr><th>장비 모델명</th><td>{data.serial}</td></tr>
+; } else { // 데이터를 찾지 못한 경우 infoTable.innerHTML =
+<tr><td colspan="2" class="error-msg">등록되지 않은 고유번호입니다.<br>(${decodedText})&lt;/td&gt;&lt;/tr&gt;;
+}
+}
+
+// 스캔 실패 시에는 굳이 알림을 띄우지 않고 계속 스캔하도록 둡니다.
+function onScanFailure(error) {
+// console.warn(스캔 에러:${error}`);
+}
+
+// 3. QR 스캐너 구동 (카메라 권한 요청 및 실행)
+const html5QrcodeScanner = new Html5QrcodeScanner(
+"reader",
+{ fps: 10, qrbox: { width: 250, height: 250 } },
+/* verbose= */ false
+);
+html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+</script>
+</body>
+</html>
